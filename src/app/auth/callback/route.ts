@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { safeNextPath } from "@/lib/paths";
 import { resolveDestination } from "@/lib/auth-routing";
+import { publicOrigin } from "@/lib/public-origin";
 
 /**
  * Point d'arrivée unique après authentification (OAuth Google/GitHub, lien email, mot de passe, code OTP).
@@ -12,7 +13,8 @@ import { resolveDestination } from "@/lib/auth-routing";
  * Le jeton OAuth du fournisseur n'est jamais stocké.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = publicOrigin(request);
   const next = safeNextPath(searchParams.get("next"));
   const fail = (code: string) => NextResponse.redirect(`${origin}/login?error=${encodeURIComponent(code)}`);
 

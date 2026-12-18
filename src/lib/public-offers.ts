@@ -39,4 +39,9 @@ export async function listPublicOffers(slug?: string): Promise<PublicOfferRow[]>
   });
 }
 
-export const baseUrl = () => process.env.APP_BASE_URL || "http://localhost:3000";
+/** URL publique du site (sitemap, liens absolus) : APP_BASE_URL, jamais localhost en production. */
+export const baseUrl = () => {
+  const v = process.env.APP_BASE_URL?.trim().replace(/\/+$/, "");
+  if (v && !(process.env.NODE_ENV === "production" && /localhost|127\.0\.0\.1/i.test(v))) return v;
+  return process.env.NODE_ENV === "production" ? "https://pfe-match-e7588.containers.snapdeploy.app" : "http://localhost:3000";
+};

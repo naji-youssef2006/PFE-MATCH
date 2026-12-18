@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { publicOrigin } from "@/lib/public-origin";
 import { isAuthExempt, isStaleSessionError, isSupabaseAuthCookie, proxyDecision } from "@/lib/auth-routing";
 
 /**
@@ -32,7 +33,7 @@ export async function proxy(request: NextRequest) {
   }
   const decision = proxyDecision(path, user);
   if (decision.kind === "next") return response;
-  const redirect = NextResponse.redirect(new URL(decision.to, request.url));
+  const redirect = NextResponse.redirect(new URL(decision.to, publicOrigin(request)));
   // Conserve les cookies rafraîchis ou effacés ci-dessus.
   for (const c of response.cookies.getAll()) redirect.cookies.set(c);
   return redirect;
